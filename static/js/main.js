@@ -295,6 +295,63 @@
     });
   });
 
+  /* ---------- Phones: auto-hiding nav and back-to-top button ---------- */
+  // The nav follows the finger: scrolling down slides it out by the distance scrolled,
+  // scrolling up slides it back in. When scrolling stops half-way, it snaps open or shut.
+  var nav = document.querySelector('.nav');
+  var toTop = document.getElementById('toTop');
+  var phone = window.matchMedia('(max-width: 759px)');
+  var navOff = 0, lastY = Math.max(0, window.scrollY), ticking = false, snapTimer;
+  function setNavOff(v, snap) {
+    navOff = v;
+    nav.classList.toggle('nav-snap', !!snap);
+    nav.style.transform = v ? 'translateY(' + (-v) + 'px)' : '';
+  }
+  function onScroll() {
+    ticking = false;
+    var y = Math.max(0, window.scrollY);
+    var dy = y - lastY;
+    lastY = y;
+    var show = y > window.innerHeight * 0.8;
+    toTop.classList.toggle('show', show);
+    toTop.tabIndex = show ? 0 : -1;
+    if (!phone.matches) { if (navOff) setNavOff(0); return; }
+    var h = nav.offsetHeight;
+    var next = Math.min(h, Math.max(0, navOff + dy));
+    if (y < h) next = Math.min(next, y);  // always fully shown at the very top
+    if (next !== navOff) setNavOff(next, false);
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(function () {
+      if (navOff > 0 && navOff < h) setNavOff(navOff > h / 2 && window.scrollY > h ? h : 0, true);
+    }, 150);
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  phone.addEventListener('change', onScroll);
+  toTop.addEventListener('click', function () {
+    window.scrollTo(0, 0);  // smooth via CSS scroll-behavior, instant with reduced motion
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  });
+  onScroll();
+
+  /* ---------- References: collapsible on phones, always open on wider screens ---------- */
+  var refsBox = document.getElementById('refsBox');
+  var wide = window.matchMedia('(min-width: 760px)');
+  function syncRefs() { if (wide.matches) refsBox.open = true; }
+  refsBox.open = wide.matches || location.hash.indexOf('#ref-') === 0;
+  wide.addEventListener('change', syncRefs);
+  refsBox.querySelector('summary').addEventListener('click', function (e) {
+    if (wide.matches) e.preventDefault();
+  });
+  // Clicking a citation number opens the list before the browser jumps to the entry.
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a[href^="#ref-"]')) refsBox.open = true;
+  }, true);
+  window.addEventListener('hashchange', function () {
+    if (location.hash.indexOf('#ref-') === 0) refsBox.open = true;
+  });
+
   /* ---------- BibTeX copy ---------- */
   var copyBtn = document.getElementById('copyBib');
   copyBtn.addEventListener('click', function () {

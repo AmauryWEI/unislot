@@ -22,7 +22,7 @@
 
   <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="static/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="static/css/style.css?v=20">
+  <link rel="stylesheet" href="static/css/style.css?v=22">
   <script>
     // Apply the saved theme before first paint to avoid a flash.
     try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
@@ -43,6 +43,9 @@
       <a href="#downstream">Downstream</a>
       <a href="#citation">Citation</a>
     </nav>
+    <button class="to-top" id="toTop" type="button" aria-label="Back to top" tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+    </button>
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
       <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
       <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
@@ -314,9 +317,11 @@
   <!-- Order = citation numbers on the page (see main.js). -->
   <section id="references" class="section alt">
     <div class="wrap">
-      <div class="section-head">
-        <h2>References</h2>
-      </div>
+      <details class="refs-box" id="refsBox" open>
+        <summary class="section-head">
+          <h2>References</h2>
+          <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+        </summary>
       <ol class="refs" id="refList">
           <li id="ref-ytvis"><a class="ref-title" href="https://doi.org/10.1109/ICCV.2019.00529" target="_blank" rel="noopener">Video Instance Segmentation</a><span class="ref-meta">Linjie Yang, Yuchen Fan, Ning Xu · ICCV 2019</span></li>
           <li id="ref-dino"><a class="ref-title" href="https://doi.org/10.1109/ICCV48922.2021.00951" target="_blank" rel="noopener">Emerging Properties in Self-Supervised Vision Transformers</a><span class="ref-meta">Mathilde Caron et al. · ICCV 2021</span></li>
@@ -334,6 +339,7 @@
           <li id="ref-slotformer"><a class="ref-title" href="https://openreview.net/forum?id=TFbwV6I0VLg" target="_blank" rel="noopener">SlotFormer: Unsupervised Visual Dynamics Simulation with Object-Centric Models</a><span class="ref-meta">Ziyi Wu et al. · ICLR 2023</span></li>
           <li id="ref-aloe"><a class="ref-title" href="https://proceedings.neurips.cc/paper/2021/hash/4c26774d852f62440fc746ea4cdd57f6-Abstract.html" target="_blank" rel="noopener">Attention over Learned Object Embeddings Enables Complex Visual Reasoning</a><span class="ref-meta">David Ding et al. · NeurIPS 2021</span></li>
       </ol>
+      </details>
     </div>
   </section>
 
@@ -365,6 +371,6 @@
   </div>
 </footer>
 
-<script src="static/js/main.js?v=5"></script>
+<script src="static/js/main.js?v=6"></script>
 </body>
 </html>

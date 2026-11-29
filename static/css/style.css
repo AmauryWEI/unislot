@@ -150,6 +150,30 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
   background: transparent; color: var(--text-soft); border: 1px solid var(--border);
 }
 @media (min-width: 760px) { .theme-toggle { margin-left: 4px; } }
+
+/* Phones: back-to-top button floating in the middle of the nav, shown once the reader has scrolled down */
+.nav-inner { position: relative; }
+.to-top {
+  position: absolute; left: 50%; top: 50%; z-index: 1;
+  width: 38px; height: 38px; border-radius: 999px;
+  display: grid; place-items: center; cursor: pointer;
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 4px 14px rgba(0,0,0,.14);
+  opacity: 0; visibility: hidden; transform: translate(-50%, -50%) translateY(6px) scale(.9);
+  transition: opacity .2s, transform .2s, visibility 0s .2s;
+}
+.to-top.show { opacity: 1; visibility: visible; transform: translate(-50%, -50%); transition: opacity .2s, transform .2s; }
+.to-top:active { transform: translate(-50%, -50%) scale(.94); }
+.to-top svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme="dark"] .to-top { box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.5); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .to-top { box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.5); }
+}
+@media (min-width: 760px) { .to-top { display: none; } }
+/* Phones: main.js slides the nav out while scrolling down and back in while scrolling up */
+@media (max-width: 759px) { .nav { will-change: transform; } }
+.nav.nav-snap { transition: transform .18s ease-out; }
 .theme-toggle:hover { color: var(--text); background: var(--accent-soft); }
 .theme-toggle svg { width: 18px; height: 18px; }
 .icon-moon { display: none; }
@@ -271,7 +295,7 @@ h1 { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .abstract summary::after { content: "+"; font-size: 22px; font-weight: 400; color: var(--text-mute); transition: transform .2s; }
 .abstract[open] summary::after { transform: rotate(45deg); }
 .abstract summary:hover { color: var(--text); }
-.abstract p { padding: 0 22px 22px; color: var(--text-soft); font-size: 16px; line-height: 1.7; text-align: left; hyphens: auto; }
+.abstract p { padding: 0 22px 22px; color: var(--text-soft); font-size: 16px; line-height: 1.7; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
 
 /* Figures. "paper" figures come from the PDF (black text on white), so they
    sit on a white card in both themes. */
@@ -321,11 +345,13 @@ span.cv, span.cp, span.cs { font-weight: 600; }
 }
 @media (min-width: 720px) { .results-panel { padding: 26px 28px 22px; } }
 
-.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+/* The divider is an inset shadow (not a border) so the tab underlines don't overflow the strip:
+   any vertical overflow would let the strip wobble up and down while swiping sideways on phones. */
+.tabs { display: flex; gap: 2px; box-shadow: inset 0 -1px 0 var(--border); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button {
   flex: none; background: none; border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 600;
-  color: var(--text-mute); padding: 10px 14px; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  color: var(--text-mute); padding: 10px 14px; border-bottom: 2px solid transparent;
 }
 .tabs button:hover { color: var(--text); }
 .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
@@ -343,7 +369,7 @@ span.cv, span.cp, span.cs { font-weight: 600; }
 .seg[hidden] { display: none; }
 .gallery-tabs { justify-content: center; margin: 0 0 24px; }
 
-.table-wrap { overflow-x: auto; margin-top: 8px; }
+.table-wrap { overflow-x: auto; overflow-y: hidden; margin-top: 8px; }
 table.results { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; }
 .results th, .results td { padding: 10px 10px; text-align: right; white-space: nowrap; }
 .results th:first-child, .results td:first-child { text-align: left; }
@@ -383,7 +409,7 @@ table.results { width: 100%; border-collapse: collapse; font-variant-numeric: ta
 
 .fig-hint { display: none; }
 @media (max-width: 719px) {
-  .fig.scroll { overflow-x: auto; margin: 0 -16px; padding: 0 16px 8px; scrollbar-width: thin; }
+  .fig.scroll { overflow-x: auto; overflow-y: hidden; margin: 0 -16px; padding: 0 16px 8px; scrollbar-width: thin; }
   .fig.scroll img { width: 760px; max-width: none; }
   .fig.scroll.xwide img { width: 1100px; }
   .fig-hint { display: block; text-align: center; font-size: 13px; color: var(--text-mute); margin-top: 6px; }
@@ -424,6 +450,7 @@ table.results { width: 100%; border-collapse: collapse; font-variant-numeric: ta
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .btn { transition: none; }
+  .nav.nav-snap, .to-top, .refs-box .chev { transition: none; }
 }
 
 /* Corresponding-author marker */
@@ -437,6 +464,18 @@ table.results { width: 100%; border-collapse: collapse; font-variant-numeric: ta
 a.cite { font-size: .68em; font-weight: 600; white-space: nowrap; color: var(--accent-text); vertical-align: super; line-height: 0; margin-left: 1px; }
 a.cite:hover { text-decoration: underline; }
 .results td a.cite { font-weight: 500; }
+.refs-box > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.refs-box > summary::-webkit-details-marker { display: none; }
+.refs-box:not([open]) > summary { margin-bottom: 0; }
+.refs-box .chev {
+  flex: none; width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--border);
+  display: grid; place-items: center; color: var(--text-mute); transition: transform .2s;
+}
+.refs-box .chev svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.refs-box > summary:hover .chev { color: var(--text); border-color: var(--accent); }
+.refs-box[open] .chev { transform: rotate(180deg); }
+/* Always open from tablet width up (main.js keeps it open there) */
+@media (min-width: 760px) { .refs-box > summary { cursor: default; } .refs-box .chev { display: none; } }
 .refs { list-style: none; counter-reset: ref; margin: 0; padding: 0; }
 @media (min-width: 900px) { .refs { columns: 2; column-gap: 32px; } }
 .refs li { break-inside: avoid; margin-bottom: 0; }
@@ -483,7 +522,7 @@ a.cite:hover { text-decoration: underline; }
 }
 @media (max-width: 719px) {
   /* bleed to the right edge only, so the pinned names sit on the page gutter */
-  .rowfig-scroll { overflow-x: auto; margin-right: -16px; padding: 0 16px 8px 0; scrollbar-width: thin; }
+  .rowfig-scroll { overflow-x: auto; overflow-y: hidden; margin-right: -16px; padding: 0 16px 8px 0; scrollbar-width: thin; }
   .rowfig { width: 820px; }
   .rl > span { font-size: 15px; }
   /* keep method names visible while swiping */
