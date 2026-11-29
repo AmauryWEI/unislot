@@ -295,6 +295,25 @@
     });
   });
 
+  /* ---------- Example videos: play only while on screen ---------- */
+  // Loops are muted and start when at least a third is visible; they pause when scrolled away
+  // or when their tab is hidden. With reduced motion, or when the browser's data saver is on,
+  // they stay on their still frame and show controls, so nothing downloads until the reader taps play.
+  var videos = document.querySelectorAll('.vgrid video');
+  var saveData = !!(navigator.connection && navigator.connection.saveData);
+  var still = saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still || !('IntersectionObserver' in window)) {
+    videos.forEach(function (v) { v.controls = true; if (!saveData) v.preload = 'metadata'; });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { var p = e.target.play(); if (p && p.catch) p.catch(function () {}); }
+        else e.target.pause();
+      });
+    }, { threshold: 0.33 });
+    videos.forEach(function (v) { io.observe(v); });
+  }
+
   /* ---------- Phones: auto-hiding nav and back-to-top button ---------- */
   // The nav follows the finger: scrolling down slides it out by the distance scrolled,
   // scrolling up slides it back in. When scrolling stops half-way, it snaps open or shut.

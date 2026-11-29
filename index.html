@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Only this site's own files may load. The hash allows the inline theme script below;
        recompute it (sha256, base64) if that script changes. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gPfoQhfp3H/jQDe158PCkI/rjaUVUMFyS+QMw3jDxOw='; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gPfoQhfp3H/jQDe158PCkI/rjaUVUMFyS+QMw3jDxOw='; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>UniSlot: Rethinking Object-Centric Representations for Video Dynamics</title>
   <meta name="description" content="UniSlot learns object-centric video representations that disentangle appearance from 3D-aware geometry, giving tighter masks, stable identities and better object dynamics prediction.">
@@ -22,7 +22,7 @@
 
   <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="static/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="static/css/style.css?v=22">
+  <link rel="stylesheet" href="static/css/style.css?v=23">
   <script>
     // Apply the saved theme before first paint to avoid a flash.
     try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
@@ -211,14 +211,28 @@
       </div>
 
       <div class="gallery-tabs seg" role="tablist" aria-label="Example type" id="galleryTabs">
-        <button role="tab" aria-selected="true" data-target="g-tracking">Tracking</button>
+        <button role="tab" aria-selected="true" data-target="g-videos">Videos</button>
+        <button role="tab" aria-selected="false" data-target="g-tracking">Tracking</button>
         <button role="tab" aria-selected="false" data-target="g-reentry">Re-entry</button>
         <button role="tab" aria-selected="false" data-target="g-nodepth" class="abl">No depth</button>
         <button role="tab" aria-selected="false" data-target="g-noreg" class="abl">No regularizations</button>
       </div>
 
       <div class="gallery">
-        <figure class="fig paper panel active" id="g-tracking" role="tabpanel">
+        <figure class="fig panel active" id="g-videos" role="tabpanel">
+          <div class="vgrid">
+            <video muted loop playsinline preload="none" poster="static/video/ytvis_71.webp" width="512" height="512" aria-label="UniSlot slot masks on a YouTube-VIS video"><source src="static/video/ytvis_71.mp4?v=2" type="video/mp4"></video>
+            <video muted loop playsinline preload="none" poster="static/video/ytvis_341.webp" width="512" height="512" aria-label="UniSlot slot masks on a YouTube-VIS video"><source src="static/video/ytvis_341.mp4?v=2" type="video/mp4"></video>
+            <video muted loop playsinline preload="none" poster="static/video/ytvis_209.webp" width="512" height="512" aria-label="UniSlot slot masks on a YouTube-VIS video"><source src="static/video/ytvis_209.mp4?v=2" type="video/mp4"></video>
+            <video muted loop playsinline preload="none" poster="static/video/ytvis_340.webp" width="512" height="512" aria-label="UniSlot slot masks on a YouTube-VIS video"><source src="static/video/ytvis_340.mp4?v=2" type="video/mp4"></video>
+            <video muted loop playsinline preload="none" poster="static/video/ytvis_296.webp" width="512" height="512" aria-label="UniSlot slot masks on a YouTube-VIS video"><source src="static/video/ytvis_296.mp4?v=2" type="video/mp4"></video>
+            <video muted loop playsinline preload="none" poster="static/video/ytvis_178.webp" width="512" height="512" aria-label="UniSlot slot masks on a YouTube-VIS video"><source src="static/video/ytvis_178.mp4?v=2" type="video/mp4"></video>
+            <video muted loop playsinline preload="none" poster="static/video/ytvis_349.webp" width="512" height="512" aria-label="UniSlot slot masks on a YouTube-VIS video"><source src="static/video/ytvis_349.mp4?v=2" type="video/mp4"></video>
+            <video muted loop playsinline preload="none" poster="static/video/ytvis_32.webp" width="512" height="512" aria-label="UniSlot slot masks on a YouTube-VIS video"><source src="static/video/ytvis_32.mp4?v=2" type="video/mp4"></video>
+          </div>
+          <figcaption><strong><span class="us">UniSlot</span> on real-world videos.</strong> Selected YouTube-VIS 2021<a class="cite" data-ref="ytvis" href="#ref-ytvis"></a> validation videos. Only the slots matched to foreground objects are drawn, and each keeps its colour over time.</figcaption>
+        </figure>
+        <figure class="fig paper panel" id="g-tracking" role="tabpanel" hidden>
           <div class="rowfig-scroll">
             <div class="rowfig rows-tracking">
               <div class="row-labels">
@@ -371,6 +385,6 @@
   </div>
 </footer>
 
-<script src="static/js/main.js?v=6"></script>
+<script src="static/js/main.js?v=8"></script>
 </body>
 </html>

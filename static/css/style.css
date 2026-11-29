@@ -368,6 +368,13 @@ span.cv, span.cp, span.cs { font-weight: 600; }
 .seg button[aria-selected="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
 .seg[hidden] { display: none; }
 .gallery-tabs { justify-content: center; margin: 0 0 24px; }
+/* Example videos: 4 x 2 on wide screens, 2 columns on phones */
+.vgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+@media (min-width: 760px) { .vgrid { grid-template-columns: repeat(4, 1fr); gap: 12px; } }
+.vgrid video {
+  display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover;
+  border-radius: 12px; background: var(--border); box-shadow: var(--shadow);
+}
 
 .table-wrap { overflow-x: auto; overflow-y: hidden; margin-top: 8px; }
 table.results { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; }
