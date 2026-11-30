@@ -1,0 +1,3 @@
+# Lower bound: all slots zeroed, the model only sees the question
+method: unislot  # any extracted method works: its slots are zeroed
+zero_slots: true

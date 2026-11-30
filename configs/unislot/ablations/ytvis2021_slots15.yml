@@ -1,0 +1,8 @@
+# Slot-count ablation on YouTube-VIS 2021: K=15 (no depth).
+base: ../../unislot_nodepth/ytvis2021.yml
+experiment_group: unislot_ablations
+experiment_name: ytvis2021_slots15
+globals:
+  NUM_SLOTS: 15
+  BATCH_SIZE_PER_GPU: 32
+  ACCUMULATE_GRAD_BATCHES: 2

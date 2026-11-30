@@ -1,0 +1,20 @@
+# Decoder ablation on MOVi-E: per-slot MLP decoder instead of the spatial broadcast decoder (no depth).
+base: ../../unislot_nodepth/movie.yml
+experiment_group: unislot_ablations
+experiment_name: movie_mlp_decoder
+globals:
+  BATCH_SIZE_PER_GPU: 64
+  ACCUMULATE_GRAD_BATCHES: 1
+trainer:
+  max_steps: 250000
+model:
+  decoder:
+    _replace_: true
+    name: InvariantMLPDecoder
+    inp_dim: ${globals.SLOT_DIM}
+    outp_dim: ${globals.FEAT_DIM}
+    initial_size: 16
+    hidden_dims:
+    - 768
+    - 768
+    - 768

@@ -1,0 +1,9 @@
+# Ablation on YouTube-VIS 2021: without the temporal alignment loss.
+base: ../ytvis2021.yml
+experiment_group: unislot_ablations
+experiment_name: ytvis2021_no_ltime
+model:
+  losses:
+    loss_alignment: _delete_
+  loss_weights:
+    loss_alignment: _delete_

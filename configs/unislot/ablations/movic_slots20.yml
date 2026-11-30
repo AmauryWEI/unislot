@@ -1,0 +1,8 @@
+# Slot-count ablation on MOVi-C: K=20 (no depth).
+base: ../../unislot_nodepth/movic.yml
+experiment_group: unislot_ablations
+experiment_name: movic_slots20
+globals:
+  NUM_SLOTS: 20
+  BATCH_SIZE_PER_GPU: 32
+  ACCUMULATE_GRAD_BATCHES: 2

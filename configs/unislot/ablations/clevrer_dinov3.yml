@@ -1,0 +1,18 @@
+# Encoder ablation on CLEVRER: DINOv3 ViT-B/16 (no depth).
+base: ../../unislot_nodepth/clevrer.yml
+experiment_group: unislot_ablations
+experiment_name: clevrer_dinov3
+globals:
+  VIT_MODEL: vit_base_patch16_dinov3.lvd1689m
+  BATCH_SIZE_PER_GPU: 8
+  ACCUMULATE_GRAD_BATCHES: 8
+model:
+  encoder:
+    backbone:
+      features:
+      - vit_block11
+      - vit_block_keys11
+dataset:
+  val_pipeline:
+    use_chunks: true
+    chunk_size: 24

@@ -1,0 +1,29 @@
+# Encoder ablation on YouTube-VIS 2021: DINOv2 ViT-B/14 at 252x252 (no depth).
+base: ../../unislot_nodepth/ytvis2021.yml
+experiment_group: unislot_ablations
+experiment_name: ytvis2021_dinov2
+globals:
+  VIT_MODEL: vit_base_patch14_reg4_dinov2.lvd142m
+  NUM_PATCHES: 324
+model:
+  grouper:
+    resolution:
+    - 18
+    - 18
+  decoder:
+    _replace_: true
+    name: InvariantMLPDecoder
+    inp_dim: ${globals.SLOT_DIM}
+    outp_dim: ${globals.FEAT_DIM}
+    initial_size: 18
+    hidden_dims:
+    - 1024
+    - 1024
+    - 1024
+dataset:
+  train_pipeline:
+    transforms:
+      input_size: 252
+  val_pipeline:
+    transforms:
+      input_size: 252

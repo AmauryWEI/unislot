@@ -1,0 +1,14 @@
+# Ablation on YouTube-VIS 2021: standard Slot Attention instead of disentangled grouping.
+base: ../ytvis2021.yml
+experiment_group: unislot_ablations
+experiment_name: ytvis2021_slot_attention
+model:
+  grouper:
+    _replace_: true
+    name: SlotAttention
+    inp_dim: ${globals.SLOT_DIM}
+    hidden_dim: '${mul: ${globals.SLOT_DIM}, 2}'
+    slot_dim: ${globals.SLOT_DIM}
+    n_iters: 2
+    use_gru: true
+    use_mlp: true

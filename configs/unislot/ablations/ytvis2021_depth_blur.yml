@@ -1,0 +1,10 @@
+# Depth-quality ablation on YouTube-VIS 2021: blur applied to the depth targets (training only).
+base: ../ytvis2021.yml
+experiment_group: unislot_ablations
+experiment_name: ytvis2021_depth_blur
+dataset:
+  train_pipeline:
+    transforms:
+      depth_corruption:
+        type: blur
+        sigma: 4.0

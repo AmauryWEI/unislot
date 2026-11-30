@@ -1,0 +1,16 @@
+# Ablation on YouTube-VIS 2021: temporal alignment applied to all slot components [v, p, s].
+base: ../ytvis2021.yml
+experiment_group: unislot_ablations
+experiment_name: ytvis2021_ltime_full
+model:
+  losses:
+    loss_geom_alignment:
+      name: GeometryAlignmentLoss
+      adaptive: ${model.adaptive}
+      pred_key: processor.corrector
+      target_key: processor.slots_keep_decision
+      video_inputs: true
+      patch_inputs: false
+      keep_input_dim: true
+  loss_weights:
+    loss_geom_alignment: 0.001

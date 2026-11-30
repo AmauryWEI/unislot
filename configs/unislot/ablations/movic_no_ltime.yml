@@ -1,0 +1,12 @@
+# Ablation on MOVi-C: without the temporal alignment loss.
+base: ../movic.yml
+experiment_group: unislot_ablations
+experiment_name: movic_no_ltime
+globals:
+  BATCH_SIZE_PER_GPU: 16
+  ACCUMULATE_GRAD_BATCHES: 4
+model:
+  losses:
+    loss_alignment: _delete_
+  loss_weights:
+    loss_alignment: _delete_

@@ -1,0 +1,15 @@
+# Ablation on YouTube-VIS 2021: without adaptive slot activation.
+base: ../ytvis2021.yml
+experiment_group: unislot_ablations
+experiment_name: ytvis2021_no_adaptive
+model:
+  adaptive: false
+  losses:
+    loss_alignment:
+      target_key: processor.state
+    loss_separation:
+      target_key: processor.state
+    loss_adasa: _delete_
+  loss_weights:
+    loss_adasa: _delete_
+  gumbel_score_network: _delete_

@@ -1,0 +1,46 @@
+# Encoder ablation on MOVi-A: learnable 4-layer CNN instead of frozen DINO (no depth).
+base: ../../unislot_nodepth/movia.yml
+experiment_group: unislot_ablations
+experiment_name: movia_cnn
+globals:
+  VIT_MODEL: MOVi
+  FEAT_DIM: 64
+  BATCH_SIZE_PER_GPU: 2
+  ACCUMULATE_GRAD_BATCHES: 32
+  NUM_PATCHES: _delete_
+trainer:
+  max_steps: 200000
+model:
+  losses:
+    loss_adasa:
+      name: AdaptiveSlotAttentionLoss
+      pred_key: processor.slots_keep_decision
+      video_inputs: true
+      patch_inputs: false
+      keep_input_dim: true
+      trigger_step: 100000
+    loss_sparsity: _delete_
+  loss_weights:
+    loss_kld: 0.01
+    loss_alignment: 0.1
+    loss_separation: 0.1
+    loss_adasa: 0.01
+    loss_sparsity: _delete_
+  encoder:
+    backbone:
+      _replace_: true
+      name: networks.savi_cnn_encoder
+      inp_dim: 3
+      feature_multiplier: 1
+      downsamplings: 2
+      features: None
+    output_transform:
+      _replace_: true
+      name: torch.nn.Linear
+      in_features: ${globals.FEAT_DIM}
+      out_features: ${globals.SLOT_DIM}
+    spatial_flatten: true
+  grouper:
+    resolution:
+    - 64
+    - 64

@@ -1,0 +1,18 @@
+# Ablation on MOVi-C: without adaptive slot activation.
+base: ../movic.yml
+experiment_group: unislot_ablations
+experiment_name: movic_no_adaptive
+globals:
+  BATCH_SIZE_PER_GPU: 16
+  ACCUMULATE_GRAD_BATCHES: 4
+model:
+  adaptive: false
+  losses:
+    loss_alignment:
+      target_key: processor.state
+    loss_separation:
+      target_key: processor.state
+    loss_adasa: _delete_
+  loss_weights:
+    loss_adasa: _delete_
+  gumbel_score_network: _delete_

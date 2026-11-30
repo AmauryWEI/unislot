@@ -1,0 +1,202 @@
+# SlotContrast (Manasyan et al., 2025), configuration from github.com/martius-lab/slotcontrast.
+# Dataset: YouTube-VIS 2021 (252x252 for the DINOv2 patch size 14).
+experiment_group: slotcontrast
+experiment_name: ytvis2021
+
+globals:
+  NUM_SLOTS: 7
+  SLOT_DIM: 64
+  VIT_MODEL: vit_base_patch14_dinov2.lvd142m
+  FEAT_DIM: "${config_prop: VIT_PARAMS, ${.VIT_MODEL}, FEAT_DIM}"
+  NUM_PATCHES: 324
+  NUM_GPUS: 1
+  BATCH_SIZE_PER_GPU: 64
+  ACCUMULATE_GRAD_BATCHES: 1
+  TOTAL_BATCH_SIZE: "${mul: ${.NUM_GPUS}, ${.ACCUMULATE_GRAD_BATCHES}, ${.BATCH_SIZE_PER_GPU}}"
+
+trainer:
+  max_steps: 100000
+  log_every_n_steps: 500
+  val_check_interval: "${mul: ${globals.ACCUMULATE_GRAD_BATCHES}, 1000}" # Based on batches processed
+  gradient_clip_val: 0.05
+
+optimizer:
+  name: Adam
+  lr: 0.0008
+  lr_scheduler:
+    name: exp_decay_with_warmup
+    warmup_steps: 2500
+    decay_steps: ${trainer.max_steps}
+
+model:
+  input_type: video
+  visualize: true
+  visualize_every_n_steps: 10000
+  losses:
+    loss_featrec:
+      name: MSELoss
+      pred_dims:
+        - 0
+        - ${globals.FEAT_DIM}
+    loss_ss:
+      name: Slot_Slot_Contrastive_Loss
+      pred_key: processor.state
+      temperature: 0.1
+      batch_contrast: true
+      patch_inputs: false
+      keep_input_dim: true
+
+  loss_weights:
+    loss_featrec: 1.0
+    loss_ss: 0.5
+
+
+  initializer:
+    name: FixedLearnedInit
+    n_slots: ${globals.NUM_SLOTS}
+    dim: ${globals.SLOT_DIM}
+
+  encoder:
+    backbone:
+      name: TimmExtractor
+      model: ${globals.VIT_MODEL}
+      features: vit_block12
+      frozen: true
+      pretrained: true
+      model_kwargs:
+        dynamic_img_size: True
+    output_transform:
+      name: networks.two_layer_mlp
+      inp_dim: ${globals.FEAT_DIM}
+      outp_dim: ${globals.SLOT_DIM}
+      hidden_dim: "${mul: ${globals.FEAT_DIM}, 2}"
+      layer_norm: true
+
+  grouper:
+    name: SlotAttention
+    inp_dim: ${globals.SLOT_DIM}
+    slot_dim: ${globals.SLOT_DIM}
+    n_iters: 2
+    use_mlp: true
+
+  latent_processor:
+    first_step_corrector_args:
+      n_iters: 3
+
+  decoder:
+    name: MLPDecoder
+    inp_dim: ${globals.SLOT_DIM}
+    outp_dim: ${globals.FEAT_DIM}
+    hidden_dims: [1024, 1024, 1024]
+    n_patches: ${globals.NUM_PATCHES}
+
+  predictor:
+    name: networks.TransformerEncoder
+    dim: ${globals.SLOT_DIM}
+    n_blocks: 1
+    n_heads: 4
+
+val_metrics:
+  bg_ari:
+    name: VideoARI
+    ignore_background: false
+    pred_key: decoder_masks_hard
+    true_key: segmentations
+  bg_image_ari:
+    name: ImageARI
+    ignore_background: false
+    video_input: true
+    pred_key: decoder_masks_hard
+    true_key: segmentations
+  ari:
+    name: VideoARI
+    ignore_background: true
+    pred_key: decoder_masks_hard
+    true_key: segmentations
+  image_ari:
+    name: ImageARI
+    video_input: true
+    ignore_background: true
+    pred_key: decoder_masks_hard
+    true_key: segmentations
+  mbo:
+    name: VideoIoU
+    matching: overlap
+    ignore_background: true
+    pred_key: decoder_masks_hard
+    true_key: segmentations
+  image_mbo:
+    name: ImageIoU
+    matching: overlap
+    video_input: true
+    ignore_background: true
+    pred_key: decoder_masks_hard
+    true_key: segmentations
+  video_jf:
+    name: VideoJandF
+    ignore_background: true
+    pred_key: decoder_masks_hard
+    true_key: segmentations
+    output_key: j_and_f
+  image_jf:
+    name: ImageJandF
+    ignore_background: true
+    video_input: true
+    pred_key: decoder_masks_hard
+    true_key: segmentations
+    output_key: j_and_f
+  image_j:
+    name: ImageJandF
+    ignore_background: true
+    video_input: true
+    pred_key: decoder_masks_hard
+    true_key: segmentations
+    output_key: jaccard
+  image_f:
+    name: ImageJandF
+    ignore_background: true
+    video_input: true
+    pred_key: decoder_masks_hard
+    true_key: segmentations
+    output_key: boundary_f_measure
+  video_j:
+    name: VideoJandF
+    ignore_background: true
+    pred_key: decoder_masks_hard
+    true_key: segmentations
+    output_key: jaccard
+  video_f:
+    name: VideoJandF
+    ignore_background: true
+    pred_key: decoder_masks_hard
+    true_key: segmentations
+    output_key: boundary_f_measure
+
+dataset:
+  train_shards: "ytvis2021/ytvis-train-{000000..000093}.tar"
+  val_shards: "ytvis2021/ytvis-validation-{000000..000013}.tar"
+  val_size: 421
+  batch_size: ${globals.BATCH_SIZE_PER_GPU}
+  val_batch_size: 1 # Forced because all YTVIS videos have unique lengths
+  num_workers: 4
+  num_val_workers: 4
+  train_pipeline:
+    chunk_size: 4
+    keys: [video]
+    sample_one_chunk_per_video: true
+    transforms:
+      name: ytvis_train
+      type: video
+      crop_type: short_side_resize_random
+      input_size: 252
+      h_flip_prob: 0.5
+  val_pipeline:
+    use_chunks: false # Evaluate each individual video's full length
+    keys: [video, segmentations]
+    transforms:
+      name: ytvis_val
+      type: video
+      crop_type: central
+      input_size: 252
+      mask_size: 252
+      num_classes: 12

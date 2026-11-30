@@ -1,0 +1,3 @@
+# UniSlot (with depth): [v; p; s; z] slots, SlotFormer rollout for predictive questions
+method: unislot
+features: [v, p, s, z]

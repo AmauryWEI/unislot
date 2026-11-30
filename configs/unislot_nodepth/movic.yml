@@ -1,0 +1,23 @@
+# UniSlot without depth pseudo-supervision on MOVi-C.
+base: ../unislot/movic.yml
+experiment_group: unislot_nodepth
+globals:
+  BATCH_SIZE_PER_GPU: 64
+  ACCUMULATE_GRAD_BATCHES: 1
+trainer:
+  max_steps: 200000
+model:
+  losses:
+    loss_depthrec: _delete_
+  loss_weights:
+    loss_depthrec: _delete_
+  decoder:
+    name: SpatialBroadcastDecoder
+dataset:
+  train_pipeline:
+    keys:
+    - video
+  val_pipeline:
+    keys:
+    - video
+    - segmentations

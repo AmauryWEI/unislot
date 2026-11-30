@@ -1,0 +1,37 @@
+# Encoder ablation on CLEVRER: learnable 4-layer CNN instead of frozen DINO (no depth).
+base: ../../unislot_nodepth/clevrer.yml
+experiment_group: unislot_ablations
+experiment_name: clevrer_cnn
+globals:
+  VIT_MODEL: MOVi
+  FEAT_DIM: 64
+  BATCH_SIZE_PER_GPU: 8
+  ACCUMULATE_GRAD_BATCHES: 8
+  NUM_PATCHES: _delete_
+model:
+  freeze_encoder_after_step: 49990
+  losses:
+    loss_adasa:
+      trigger_step: 50000
+  loss_weights:
+    loss_kld: 0.01
+    loss_alignment: 0.1
+    loss_separation: 0.1
+  encoder:
+    backbone:
+      _replace_: true
+      name: networks.savi_cnn_encoder
+      inp_dim: 3
+      feature_multiplier: 1
+      downsamplings: 2
+      features: None
+    output_transform:
+      _replace_: true
+      name: torch.nn.Linear
+      in_features: ${globals.FEAT_DIM}
+      out_features: ${globals.SLOT_DIM}
+    spatial_flatten: true
+  grouper:
+    resolution:
+    - 64
+    - 64

@@ -1,0 +1,14 @@
+# Encoder ablation on YouTube-VIS 2021: DINOv3 ViT-B/16 (no depth).
+base: ../../unislot_nodepth/ytvis2021.yml
+experiment_group: unislot_ablations
+experiment_name: ytvis2021_dinov3
+globals:
+  VIT_MODEL: vit_base_patch16_dinov3.lvd1689m
+model:
+  loss_weights:
+    loss_featrec: 0.003
+  encoder:
+    backbone:
+      features:
+      - vit_block11
+      - vit_block_keys11

@@ -1,0 +1,32 @@
+# Encoder ablation on CLEVRER: DINOv2 ViT-B/14 at 252x252 (no depth).
+base: ../../unislot_nodepth/clevrer.yml
+experiment_group: unislot_ablations
+experiment_name: clevrer_dinov2
+globals:
+  VIT_MODEL: vit_base_patch14_reg4_dinov2.lvd142m
+  NUM_PATCHES: 324
+  BATCH_SIZE_PER_GPU: 8
+  ACCUMULATE_GRAD_BATCHES: 8
+model:
+  losses:
+    loss_pixelrec:
+      target_transform:
+        name: utils.Resizer
+        video_inputs: true
+        size:
+        - 256
+        - 256
+  grouper:
+    resolution:
+    - 18
+    - 18
+dataset:
+  train_pipeline:
+    transforms:
+      input_size: 252
+  val_pipeline:
+    use_chunks: true
+    chunk_size: 24
+    transforms:
+      input_size: 252
+      mask_size: 256

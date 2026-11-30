@@ -1,0 +1,19 @@
+# Ablation on MOVi-C: temporal alignment applied to all slot components [v, p, s].
+base: ../movic.yml
+experiment_group: unislot_ablations
+experiment_name: movic_ltime_full
+globals:
+  BATCH_SIZE_PER_GPU: 16
+  ACCUMULATE_GRAD_BATCHES: 4
+model:
+  losses:
+    loss_geom_alignment:
+      name: GeometryAlignmentLoss
+      adaptive: ${model.adaptive}
+      pred_key: processor.corrector
+      target_key: processor.slots_keep_decision
+      video_inputs: true
+      patch_inputs: false
+      keep_input_dim: true
+  loss_weights:
+    loss_geom_alignment: 0.001

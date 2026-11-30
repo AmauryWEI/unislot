@@ -1,0 +1,11 @@
+# Depth-quality ablation on YouTube-VIS 2021: distortion applied to the depth targets (training only).
+base: ../ytvis2021.yml
+experiment_group: unislot_ablations
+experiment_name: ytvis2021_depth_distortion
+dataset:
+  train_pipeline:
+    transforms:
+      depth_corruption:
+        type: distortion
+        amplitude: 0.5
+        grid_size: 4

@@ -1,0 +1,12 @@
+# Ablation on MOVi-C: without the slot separation loss.
+base: ../movic.yml
+experiment_group: unislot_ablations
+experiment_name: movic_no_lsep
+globals:
+  BATCH_SIZE_PER_GPU: 16
+  ACCUMULATE_GRAD_BATCHES: 4
+model:
+  losses:
+    loss_separation: _delete_
+  loss_weights:
+    loss_separation: _delete_

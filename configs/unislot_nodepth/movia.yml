@@ -1,0 +1,18 @@
+# UniSlot without depth pseudo-supervision on MOVi-A.
+base: ../unislot/movia.yml
+experiment_group: unislot_nodepth
+model:
+  losses:
+    loss_depthrec: _delete_
+  loss_weights:
+    loss_depthrec: _delete_
+  decoder:
+    name: SpatialBroadcastDecoder
+dataset:
+  train_pipeline:
+    keys:
+    - video
+  val_pipeline:
+    keys:
+    - video
+    - segmentations

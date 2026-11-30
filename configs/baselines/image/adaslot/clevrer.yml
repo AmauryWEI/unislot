@@ -1,0 +1,159 @@
+# Adaptive Slot Attention (Fan et al., 2024), image-based baseline.
+# Dataset: CLEVRER.
+experiment_group: adaslot
+experiment_name: clevrer
+
+globals:
+  NUM_SLOTS: 7
+  SLOT_DIM: 64
+  VIT_MODEL: MOVi # Only used to set the right normalization
+  FEAT_DIM: 64 # Determined by the CNN encoder (feature_multiplier)
+  NUM_GPUS: 1
+  BATCH_SIZE_PER_GPU: 64
+  TOTAL_BATCH_SIZE: "${mul: ${.NUM_GPUS}, ${.BATCH_SIZE_PER_GPU}}"
+  BASE_LR: 4e-4
+
+trainer:
+  max_steps: 500000
+  log_every_n_steps: 500
+  val_check_interval: 1000
+  gradient_clip_val: 1.0
+
+optimizer:
+  name: Adam
+  lr: ${globals.BASE_LR}
+  lr_scheduler:
+    name: exp_decay_with_warmup
+    warmup_steps: 10000
+    decay_rate: 0.5
+    decay_steps: 100000
+
+model:
+  adaptive: true
+  input_type: video
+  target_type: input
+  visualize: true
+  visualize_every_n_steps: 10000
+
+  losses:
+    loss_pixelrec:
+      name: MSELoss
+      patch_inputs: False
+    loss_adasa:
+      name: AdaptiveSlotAttentionLoss
+      pred_key: processor.slots_keep_decision
+      video_inputs: true  # Required for proper dimension resizing
+      patch_inputs: false  # Required for proper dimension resizing
+      keep_input_dim: true  # Required for proper dimension resizing
+  loss_weights:
+    loss_pixelrec: 1.0
+    loss_adasa: 0.1
+
+  initializer:
+    name: RandomInit
+    n_slots: ${globals.NUM_SLOTS}
+    dim: ${globals.SLOT_DIM}
+  
+  gumbel_score_network:
+    name: networks.two_layer_mlp
+    inp_dim: ${globals.SLOT_DIM}
+    outp_dim: 2
+    hidden_dim: "${mul: ${globals.SLOT_DIM}, 2}"
+    layer_norm: true
+    residual: false
+
+  encoder:
+    backbone:
+      name: networks.savi_cnn_encoder
+      inp_dim: 3
+      feature_multiplier: 1
+      downsamplings: 2 # Output resolution will be [64, 64] (for 256 input)
+      features: None
+    pos_embed:
+      name: utils.UniversalSoftPositionEmbed
+      hidden_size: 64 # Final convolution channel
+      resolution: [64, 64] # Final convolution grid
+      mode: "reciprocal"  # Reciprocal = 4 channels
+      flatten: false
+    output_transform:
+      name: networks.two_layer_mlp
+      inp_dim: ${globals.FEAT_DIM}
+      outp_dim: ${globals.SLOT_DIM}
+      hidden_dim: "${mul: ${globals.FEAT_DIM}, 2}"
+      layer_norm: true
+    spatial_flatten: true
+
+  grouper:
+    name: SlotAttention
+    inp_dim: ${globals.SLOT_DIM}
+    slot_dim: ${globals.SLOT_DIM}
+    n_iters: 3
+    use_mlp: true
+
+  decoder:
+    name: SpatialBroadcastDecoder
+    inp_dim: ${globals.SLOT_DIM}
+    outp_dim: 3
+    normalize_mask: True
+    patch_inputs: False
+    backbone:
+      name: networks.savi_decoder
+      inp_dim: ${..inp_dim}
+      upsamplings: 4
+      feature_multiplier: 1
+    initial_size: 16 # (256 / patch_size)
+    backbone_dim: 64
+    pos_embed:
+      name: utils.UniversalSoftPositionEmbed
+      hidden_size: ${..inp_dim}
+      resolution: [16, 16]  # Must match initial_size
+      mode: "reciprocal"  # Reciprocal = 4 channels
+      flatten: False
+
+val_metrics:
+  bg_image_ari:
+    name: ImageARI
+    ignore_background: false
+    video_input: true
+    pred_key: decoder_masks_hard
+    true_key: segmentations
+  image_ari:
+    name: ImageARI
+    ignore_background: true
+    video_input: true
+    pred_key: decoder_masks_hard
+    true_key: segmentations
+  image_mbo:
+    name: ImageIoU
+    matching: overlap
+    ignore_background: true
+    video_input: true
+    pred_key: decoder_masks_hard
+    true_key: segmentations
+
+dataset:
+  train_shards: "clevrer/clevrer-train-{000000..000312}.tar"
+  val_shards: "clevrer/clevrer-validation-{000000..000156}.tar"
+  batch_size: ${globals.BATCH_SIZE_PER_GPU}
+  val_size: 5000
+  num_workers: 8
+  num_val_workers: 8
+  train_pipeline:
+    name: ImagePipeline # Adaptive SA is image-based, not video-based
+    video_size: 64
+    keys: [video]
+    shuffle_size: 512
+    transforms:
+      name: movi_train
+      type: video
+      input_size: 256
+      h_flip_prob: 0.5
+  val_pipeline:
+    name: ImagePipeline # Adaptive SA is image-based, not video-based
+    video_size: 64
+    keys: [video, segmentations]
+    transforms:
+      name: movi_val
+      type: video
+      input_size: 256
+      num_classes: 7

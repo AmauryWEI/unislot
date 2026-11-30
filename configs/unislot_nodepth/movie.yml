@@ -1,0 +1,23 @@
+# UniSlot without depth pseudo-supervision on MOVi-E.
+base: ../unislot/movie.yml
+experiment_group: unislot_nodepth
+trainer:
+  max_steps: 200000
+model:
+  losses:
+    loss_depthrec: _delete_
+  loss_weights:
+    loss_depthrec: _delete_
+  decoder:
+    name: SpatialBroadcastDecoder
+    backbone:
+      feature_multiplier: _delete_
+    backbone_dim: 64
+dataset:
+  train_pipeline:
+    keys:
+    - video
+  val_pipeline:
+    keys:
+    - video
+    - segmentations

@@ -1,0 +1,50 @@
+# Defaults for all CLEVRER VQA runs. Hyperparameters follow SlotFormer's
+# slotformer/clevrer_vqa/configs/aloe_clevrer_params.py; only the slots differ between runs.
+run_name: null                # default: name of the run config file
+out_dir: ./logs/vqa
+seed: 0
+
+# Slots: <slots_dir>/<method>/{train,validation}[_rollout].pkl from vqa/run_pipeline.sh
+slots_dir: ./slots
+method: ???
+features: null                # feature groups to keep, e.g. [v, p, s, z]; null keeps all
+rollout: true                 # predictive questions see observed + SlotFormer-predicted frames
+zero_slots: false             # question-only lower bound
+
+# Questions
+question_dir: ./data/clevrer/questions
+vocab_file: vqa/vocab.json
+eval_split: validation
+
+# Frame sampling: 32 of the 64 observed frames (every 4th original frame)
+video_len: 64
+n_sample_frames: 32
+frame_offset: 2
+max_question_len: 20
+max_choice_len: 12
+
+model:
+  input_dim: 16               # d_model = (16 + 2) * num_heads = 144
+  num_layers: 12
+  num_heads: 8
+  ffn_dim: 512
+  cls_mlp_size: 128
+
+optim:
+  batch_size: 256             # questions per optimizer step
+  grad_accum: 1               # micro-batches per step (lowers peak GPU memory, same updates)
+  epochs: 400                 # ~240k steps
+  lr: 1.0e-3
+  min_lr_ratio: 0.01          # cosine decay to lr / 100
+  warmup_pct: 0.1
+
+max_steps: null               # overrides epochs when set
+eval_interval: 20             # epochs
+log_interval: 100             # steps
+num_workers: 8
+amp: true                     # bf16 autocast on GPU
+
+wandb:
+  mode: disabled              # online / offline / disabled (no W&B account needed when disabled)
+  project: unislot-vqa
+  entity: null                # W&B default entity of the logged-in user

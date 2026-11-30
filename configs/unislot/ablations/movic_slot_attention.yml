@@ -1,0 +1,17 @@
+# Ablation on MOVi-C: standard Slot Attention instead of disentangled grouping.
+base: ../movic.yml
+experiment_group: unislot_ablations
+experiment_name: movic_slot_attention
+globals:
+  BATCH_SIZE_PER_GPU: 16
+  ACCUMULATE_GRAD_BATCHES: 4
+model:
+  grouper:
+    _replace_: true
+    name: SlotAttention
+    inp_dim: ${globals.SLOT_DIM}
+    hidden_dim: '${mul: ${globals.SLOT_DIM}, 2}'
+    slot_dim: ${globals.SLOT_DIM}
+    n_iters: 2
+    use_gru: true
+    use_mlp: true

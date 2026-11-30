@@ -1,0 +1,16 @@
+# Decoder ablation on YouTube-VIS 2021: per-slot MLP decoder (4 layers, hidden dim 1024) instead of
+# the spatial broadcast decoder (no depth).
+base: ../../unislot_nodepth/ytvis2021.yml
+experiment_group: unislot_ablations
+experiment_name: ytvis2021_mlp_decoder
+model:
+  decoder:
+    _replace_: true
+    name: InvariantMLPDecoder
+    inp_dim: ${globals.SLOT_DIM}
+    outp_dim: ${globals.FEAT_DIM}
+    initial_size: 16
+    hidden_dims:
+    - 1024
+    - 1024
+    - 1024

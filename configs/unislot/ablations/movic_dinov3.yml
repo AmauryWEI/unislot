@@ -1,0 +1,14 @@
+# Encoder ablation on MOVi-C: DINOv3 ViT-B/16 (no depth).
+base: ../../unislot_nodepth/movic.yml
+experiment_group: unislot_ablations
+experiment_name: movic_dinov3
+globals:
+  VIT_MODEL: vit_base_patch16_dinov3.lvd1689m
+model:
+  loss_weights:
+    loss_featrec: 0.003
+  encoder:
+    backbone:
+      features:
+      - vit_block11
+      - vit_block_keys11
